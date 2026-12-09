@@ -7,7 +7,8 @@
     "install:all": "npm install && npm --prefix frontend install && npm --prefix backend install",
     "frontend": "npm --prefix frontend run dev",
     "backend": "npm --prefix backend run dev",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:e2e": "npm --prefix frontend run test:e2e"
   },
   "devDependencies": {
     "husky": "^9.1.7",

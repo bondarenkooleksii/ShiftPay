@@ -15,7 +15,9 @@
     "test:component": "cypress run --component",
     "test:component:open": "cypress open --component",
     "coverage:report": "nyc report",
-    "coverage:table": "nyc report --reporter=text"
+    "coverage:table": "nyc report --reporter=text",
+    "test:e2e": "cypress run --e2e",
+    "test:e2e:open": "cypress open --e2e"
   },
   "dependencies": {
     "react": "^19.0.0",
