@@ -1,7 +1,7 @@
 import OwnerVenuesPage from '../../../../src/features/owner/OwnerVenuesPage/OwnerVenuesPage';
 import AddVenueModal from '../../../../src/features/owner/OwnerVenuesPage/AddVenueModal';
 import { db } from '../../../../src/mocks/server/db';
-import { expectCall, failApi, mountWithApp } from '../../../support/mount';
+import { expectCall, failApi, location, mountWithApp } from '../../../support/mount';
 
 const venueCard = (name: string) => cy.contains('h3', name).closest('[class*="_venueCard_"]');
 
@@ -21,6 +21,24 @@ describe('OwnerVenuesPage', () => {
     cy.contains('h2', 'Активні заклади (1)');
     cy.contains('button', 'Додати заклад').click();
     cy.get('@open').should('have.been.calledOnce');
+  });
+
+  it('opens the venue shifts filtered by that venue', () => {
+    mountWithApp(<OwnerVenuesPage onOpenAddVenueModal={cy.stub()} />, {
+      role: 'owner',
+      path: '/owner',
+    });
+    venueCard('Coffee Corner • Поділ').contains('button', 'Перейти до змін').click();
+    location().should('have.text', '/owner/shifts');
+  });
+
+  it('opens the settings from a venue card', () => {
+    mountWithApp(<OwnerVenuesPage onOpenAddVenueModal={cy.stub()} />, {
+      role: 'owner',
+      path: '/owner',
+    });
+    venueCard('Coffee Corner • Центр').contains('button', 'Налаштування').click();
+    location().should('have.text', '/owner/settings');
   });
 
   it('uses the plural form for five or more workers', () => {

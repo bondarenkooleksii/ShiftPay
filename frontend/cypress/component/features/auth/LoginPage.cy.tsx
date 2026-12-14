@@ -11,8 +11,19 @@ describe('LoginPage', () => {
     cy.get('[role="tab"]').should('have.length', 3);
     cy.contains('[role="tab"]', 'Працівник').should('have.attr', 'aria-selected', 'true');
     cy.get('button[type="submit"]').contains('Увійти').should('be.visible');
-    cy.contains('a', 'Забули пароль?').click();
+    cy.contains('button', 'Забули пароль?').should('have.attr', 'aria-expanded', 'false');
     cy.contains('a', 'Зареєструватися').click();
+  });
+
+  it('explains how to reset the password for each role', () => {
+    mountWithApp(<LoginPage />);
+    cy.get('#passwordResetHint').should('not.exist');
+    cy.contains('button', 'Забули пароль?').click().should('have.attr', 'aria-expanded', 'true');
+    cy.get('#passwordResetHint').should('contain', 'Попросіть власника закладу');
+    cy.contains('[role="tab"]', 'Власник').click();
+    cy.get('#passwordResetHint').should('contain', 'Напишіть у підтримку ShiftPay');
+    cy.contains('button', 'Забули пароль?').click();
+    cy.get('#passwordResetHint').should('not.exist');
   });
 
   it('fills the demo account for the selected role', () => {
