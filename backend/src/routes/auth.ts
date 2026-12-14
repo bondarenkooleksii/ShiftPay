@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
-import type { LoginRequest, PasswordChange, RegisterRequest, TeamMember, UserRole } from '../types';
+import type { LoginRequest, PasswordChange, UserRole } from '../types';
 import { currentUser, issueToken, requireAuth, revokeToken, toPublicUser } from '../auth';
-import { db, type Account } from '../db';
+import { db } from '../db';
 import { fail } from '../http';
 
 const ROLE_NAMES: Record<UserRole, string> = {
@@ -33,78 +33,6 @@ authRouter.post('/login', async (req, res) => {
     fail(403, 'Акаунт деактивовано власником закладу');
   }
   res.json({ token: issueToken(account), user: toPublicUser(account) });
-});
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const lastDigits = (phone: string) => phone.replace(/\D/g, '').slice(-9);
-
-authRouter.get('/venues', (_req, res) => {
-  res.json(db.data.venues.map((v) => ({ name: v.name })));
-});
-
-authRouter.post('/register', async (req, res) => {
-  const body = (req.body ?? {}) as Partial<RegisterRequest>;
-  const name = (body.name ?? '').trim().replace(/\s+/g, ' ');
-  const email = (body.email ?? '').trim().toLowerCase();
-  const phone = (body.phone ?? '').trim();
-  const venue = body.venue ?? '';
-  const password = body.password ?? '';
-  const role = body.role;
-
-  if (role !== 'employee' && role !== 'owner') fail(422, 'Оберіть роль: працівник або власник');
-
-  if (name.split(' ').length < 2 || name.length < 5) fail(422, 'Вкажіть прізвище та імʼя');
-  if (!EMAIL_RE.test(email)) fail(422, 'Вкажіть коректну електронну пошту');
-  if (role === 'employee') {
-    if (phone.replace(/\D/g, '').length < 10) fail(422, 'Вкажіть коректний номер телефону');
-    if (!db.data.venues.some((v) => v.name === venue)) fail(422, 'Оберіть заклад');
-  }
-  if (password.length < 8) fail(422, 'Пароль має містити від 8 символів');
-
-  if (db.data.accounts.some((a) => a.email === email)) {
-    fail(409, 'Акаунт з такою поштою вже існує');
-  }
-  if (role === 'employee' && db.data.team.some((m) => lastDigits(m.phone) === lastDigits(phone))) {
-    fail(409, 'Акаунт з таким телефоном вже існує');
-  }
-
-  if (role === 'owner') {
-    const owner: Account = {
-      id: db.nextId('u'),
-      email,
-      name,
-      role: 'owner',
-      roleLabel: 'Власник бізнесу',
-      passwordHash: await bcrypt.hash(password, 10),
-    };
-    db.data.accounts.push(owner);
-    db.commit();
-    return res.status(201).json({ token: issueToken(owner), user: toPublicUser(owner) });
-  }
-
-  const member: TeamMember = {
-    id: db.nextId('t'),
-    name,
-    role: 'Працівник',
-    venue,
-    rate: 0,
-    active: true,
-    phone,
-  };
-  const account: Account = {
-    id: db.nextId('u'),
-    email,
-    name,
-    role: 'employee',
-    roleLabel: 'Працівник',
-    memberId: member.id,
-    venue,
-    passwordHash: await bcrypt.hash(password, 10),
-  };
-  db.data.team.push(member);
-  db.data.accounts.push(account);
-  db.commit();
-  res.status(201).json({ token: issueToken(account), user: toPublicUser(account) });
 });
 
 authRouter.get('/me', requireAuth(), (req, res) => {

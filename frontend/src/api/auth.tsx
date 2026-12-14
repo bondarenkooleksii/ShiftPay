@@ -1,12 +1,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { ApiError, apiClient, tokenStorage, UNAUTHORIZED_EVENT } from '@/shared/api/client';
+import { apiClient, tokenStorage, UNAUTHORIZED_EVENT } from '@/shared/api/client';
 import { queryCache } from '@/shared/api/queryCache';
-import type { AuthUser, LoginRequest, LoginResponse, RegisterRequest } from '@/types';
+import type { AuthUser, LoginRequest, LoginResponse } from '@/types';
 
 export const authApi = {
   login: (body: LoginRequest) => apiClient.post<LoginResponse>('/auth/login', body),
-  register: (body: RegisterRequest) => apiClient.post<LoginResponse>('/auth/register', body),
-  venues: () => apiClient.get<{ name: string }[]>('/auth/venues'),
   me: () => apiClient.get<AuthUser>('/auth/me'),
   logout: () => apiClient.post<void>('/auth/logout'),
 };
@@ -17,7 +15,6 @@ interface AuthContextValue {
   user: AuthUser | null;
   status: AuthStatus;
   login: (body: LoginRequest & { remember: boolean }) => Promise<AuthUser>;
-  register: (body: RegisterRequest) => Promise<AuthUser>;
   logout: () => Promise<void>;
 }
 
@@ -46,10 +43,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(me);
         setStatus('authenticated');
       })
-      .catch((error: unknown) => {
-        if (cancelled) return;
-        if (error instanceof ApiError && error.status === 401) resetSession();
-        else setStatus('guest');
+      .catch(() => {
+        if (!cancelled) resetSession();
       });
     return () => {
       cancelled = true;
@@ -70,24 +65,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return loggedIn;
   }, []);
 
-  const register = useCallback(async (body: RegisterRequest) => {
-    const { token, user: created } = await authApi.register(body);
-    queryCache.clear();
-    tokenStorage.set(token, true);
-    setUser(created);
-    setStatus('authenticated');
-    return created;
-  }, []);
-
   const logout = useCallback(async () => {
     await authApi.logout().catch(() => undefined);
     resetSession();
   }, [resetSession]);
 
   return (
-    <AuthContext.Provider value={{ user, status, login, register, logout }}>
-      {children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={{ user, status, login, logout }}>{children}</AuthContext.Provider>
   );
 }
 
