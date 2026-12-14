@@ -22,16 +22,27 @@ const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   res.status(500).json({ message: 'Внутрішня помилка сервера' });
 };
 
+function originPattern(origin: string) {
+  const escaped = origin.replace(/[.+?^$()|[\]\\{}]/g, '\\$&');
+  return new RegExp(`^${escaped.replace(/\*/g, '[^.]+')}$`);
+}
+
 export function createApp() {
   const app = express();
-  const allowedOrigins = config.corsOrigin.split(',').map((o) => o.trim());
+  const allowedOrigins = config.corsOrigin
+    .split(',')
+    .map((o) => o.trim().replace(/\/$/, ''))
+    .filter(Boolean)
+    .map(originPattern);
   const isLocalDev = (origin: string) =>
-    process.env.NODE_ENV !== 'production' &&
-    /^http:\/\/(localhost|127\.0\.0\.1|\[::1\]):\d+$/.test(origin);
+    !config.isProduction && /^http:\/\/(localhost|127\.0\.0\.1|\[::1\]):\d+$/.test(origin);
   app.use(
     cors({
       origin: (origin, callback) => {
-        callback(null, !origin || allowedOrigins.includes(origin) || isLocalDev(origin));
+        callback(
+          null,
+          !origin || allowedOrigins.some((re) => re.test(origin)) || isLocalDev(origin)
+        );
       },
     })
   );
@@ -53,7 +64,7 @@ export function createApp() {
   api.use('/settings', settingsRouter);
   api.use('/profile', profileRouter);
   api.use('/support', supportRouter);
-  if (process.env.NODE_ENV !== 'production') {
+  if (!config.isProduction) {
     api.post('/dev/reset', (_req, res) => {
       db.reset();
       res.status(204).end();
