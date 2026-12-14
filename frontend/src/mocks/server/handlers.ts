@@ -20,6 +20,7 @@ import type {
   OwnerSettings,
   PasswordChange,
   PayoutRequest,
+  RegisterRequest,
   Shift,
   ShiftTemplate,
   ShiftUpdate,
@@ -153,6 +154,91 @@ export const handlers = [
     db.data.sessions[token] = account.id;
     db.commit();
     return HttpResponse.json({ token, user: toPublicUser(account) });
+  }),
+
+  http.get(`${API}/auth/venues`, async () => {
+    await delay(LATENCY);
+    return HttpResponse.json(db.data.venues.map((v) => ({ name: v.name })));
+  }),
+
+  http.post(`${API}/auth/register`, async ({ request }) => {
+    await delay(LATENCY * 2);
+    const body = (await request.json().catch(() => ({}))) as Partial<RegisterRequest>;
+    if (body.role !== 'employee' && body.role !== 'owner') {
+      return fail(422, 'Оберіть роль: працівник або власник');
+    }
+    const name = (body.name ?? '').trim().replace(/\s+/g, ' ');
+    const email = (body.email ?? '').trim().toLowerCase();
+    const phone = (body.phone ?? '').trim();
+    const venue = body.venue ?? '';
+    const password = body.password ?? '';
+    const role = body.role;
+    const lastDigits = (value: string) => value.replace(/\D/g, '').slice(-9);
+
+    if (name.split(' ').length < 2 || name.length < 5) {
+      return fail(422, 'Вкажіть прізвище та імʼя');
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      return fail(422, 'Вкажіть коректну електронну пошту');
+    }
+    if (role === 'employee') {
+      if (phone.replace(/\D/g, '').length < 10) {
+        return fail(422, 'Вкажіть коректний номер телефону');
+      }
+      if (!db.data.venues.some((v) => v.name === venue)) return fail(422, 'Оберіть заклад');
+    }
+    if (password.length < 8) return fail(422, 'Пароль має містити від 8 символів');
+    if (db.data.accounts.some((a) => a.email === email)) {
+      return fail(409, 'Акаунт з такою поштою вже існує');
+    }
+    if (
+      role === 'employee' &&
+      db.data.team.some((m) => lastDigits(m.phone) === lastDigits(phone))
+    ) {
+      return fail(409, 'Акаунт з таким телефоном вже існує');
+    }
+
+    if (role === 'owner') {
+      const owner = {
+        id: db.nextId('u'),
+        email,
+        password,
+        name,
+        role: 'owner' as const,
+        roleLabel: 'Власник бізнесу',
+      };
+      db.data.accounts.push(owner);
+      const ownerToken = `mock.${owner.id}.${crypto.randomUUID()}`;
+      db.data.sessions[ownerToken] = owner.id;
+      db.commit();
+      return HttpResponse.json({ token: ownerToken, user: toPublicUser(owner) }, { status: 201 });
+    }
+
+    const created: TeamMember = {
+      id: db.nextId('t'),
+      name,
+      role: 'Працівник',
+      venue,
+      rate: 0,
+      active: true,
+      phone,
+    };
+    const account = {
+      id: db.nextId('u'),
+      email,
+      password,
+      name,
+      role: 'employee' as const,
+      roleLabel: 'Працівник',
+      memberId: created.id,
+      venue,
+    };
+    db.data.team.push(created);
+    db.data.accounts.push(account);
+    const token = `mock.${account.id}.${crypto.randomUUID()}`;
+    db.data.sessions[token] = account.id;
+    db.commit();
+    return HttpResponse.json({ token, user: toPublicUser(account) }, { status: 201 });
   }),
 
   http.get(
