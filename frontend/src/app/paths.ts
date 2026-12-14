@@ -2,7 +2,6 @@ import type { UserRole } from '@/types';
 
 export const PATHS = {
   login: '/login',
-  register: '/register',
   employee: {
     home: '/employee',
     archive: '/employee/archive',

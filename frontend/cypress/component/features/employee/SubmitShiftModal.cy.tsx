@@ -81,7 +81,6 @@ describe('SubmitShiftModal', () => {
 
   it('shows the validation error from the server and clears it on cancel', () => {
     const onClose = cy.stub().as('close');
-    cy.clock(new Date('2026-11-15T12:00:00').getTime(), ['Date']);
     mountModal(onClose);
     cy.get('#shiftDate, button[aria-haspopup="dialog"]').first().click();
     cy.get('[aria-label="Вибір дати"]').within(() => {

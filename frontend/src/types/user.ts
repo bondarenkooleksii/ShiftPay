@@ -24,17 +24,6 @@ export interface LoginRequest {
   role: UserRole;
 }
 
-export type RegisterRole = Extract<UserRole, 'employee' | 'owner'>;
-
-export interface RegisterRequest {
-  role: RegisterRole;
-  name: string;
-  email: string;
-  phone: string;
-  venue: string;
-  password: string;
-}
-
 export interface LoginResponse {
   token: string;
   user: AuthUser;
