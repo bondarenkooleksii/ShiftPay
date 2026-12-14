@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { PATHS } from '@/app/paths';
 import { useAuth } from '@/api/auth';
 import { DEMO_CREDENTIALS } from '@/mocks/users';
 import { toApiError } from '@/shared/api/client';
@@ -246,9 +248,9 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
           <div className={styles.footerLinks}>
             <p>
               Не маєте акаунту?{' '}
-              <a href="#register" onClick={(e) => e.preventDefault()} className={styles.link}>
+              <Link to={PATHS.register} className={styles.link}>
                 Зареєструватися
-              </a>
+              </Link>
             </p>
           </div>
         </section>
