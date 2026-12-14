@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { PATHS } from '@/app/paths';
 import { useAuth } from '@/api/auth';
 import { DEMO_CREDENTIALS } from '@/mocks/users';
 import { toApiError } from '@/shared/api/client';
@@ -18,6 +20,7 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showReset, setShowReset] = useState(false);
 
   const demo = DEMO_CREDENTIALS.find((a) => a.role === role);
 
@@ -196,14 +199,24 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
                 <span>Запам'ятати мене</span>
               </label>
 
-              <a
-                href="#forgot-password"
-                onClick={(e) => e.preventDefault()}
+              <button
+                type="button"
+                onClick={() => setShowReset((open) => !open)}
+                aria-expanded={showReset}
+                aria-controls="passwordResetHint"
                 className={styles.forgotLink}
               >
                 Забули пароль?
-              </a>
+              </button>
             </div>
+
+            {showReset && (
+              <p id="passwordResetHint" className={styles.resetHint}>
+                {role === 'owner'
+                  ? 'Напишіть у підтримку ShiftPay з пошти, на яку зареєстровано акаунт, — пароль скинуть після перевірки.'
+                  : 'Попросіть власника закладу скинути пароль. Після входу змініть його в налаштуваннях профілю.'}
+              </p>
+            )}
 
             {error && (
               <div role="alert" className={styles.errorBox}>
@@ -246,9 +259,9 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
           <div className={styles.footerLinks}>
             <p>
               Не маєте акаунту?{' '}
-              <a href="#register" onClick={(e) => e.preventDefault()} className={styles.link}>
+              <Link to={PATHS.register} className={styles.link}>
                 Зареєструватися
-              </a>
+              </Link>
             </p>
           </div>
         </section>

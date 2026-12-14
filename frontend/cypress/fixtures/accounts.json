@@ -1,0 +1,18 @@
+{
+  "employee": {
+    "tab": "Працівник",
+    "email": "barista@shiftpay.ua",
+    "password": "barista123",
+    "name": "Бондаренко Олексій"
+  },
+  "admin": {
+    "tab": "Адміністратор",
+    "email": "admin@shiftpay.ua",
+    "password": "admin123"
+  },
+  "owner": {
+    "tab": "Власник",
+    "email": "owner@shiftpay.ua",
+    "password": "owner123"
+  }
+}

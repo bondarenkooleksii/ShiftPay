@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { PATHS } from '@/app/paths';
 import Header from '@/shared/layout/Header';
 import NotificationsPopover from '@/shared/layout/NotificationsPopover';
 import QueryState from '@/shared/ui/QueryState';
@@ -10,6 +12,7 @@ interface OwnerVenuesPageProps {
 }
 
 export default function OwnerVenuesPage({ onOpenAddVenueModal }: OwnerVenuesPageProps) {
+  const navigate = useNavigate();
   const venuesQuery = useVenues();
   const venues = venuesQuery.data ?? [];
   const [searchQuery, setSearchQuery] = useState('');
@@ -198,10 +201,20 @@ export default function OwnerVenuesPage({ onOpenAddVenueModal }: OwnerVenuesPage
                   </div>
 
                   <div className={styles.venueActions}>
-                    <button type="button" className={styles.settingsButton}>
+                    <button
+                      type="button"
+                      className={styles.settingsButton}
+                      onClick={() => navigate(PATHS.owner.settings)}
+                    >
                       Налаштування
                     </button>
-                    <button type="button" className={styles.shiftsButton}>
+                    <button
+                      type="button"
+                      className={styles.shiftsButton}
+                      onClick={() =>
+                        navigate(`${PATHS.owner.shifts}?venue=${encodeURIComponent(venue.name)}`)
+                      }
+                    >
                       Перейти до змін →
                     </button>
                   </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import PageHeader from '@/shared/layout/PageHeader';
 import CustomSelect from '@/shared/ui/CustomSelect';
 import QueryState from '@/shared/ui/QueryState';
@@ -60,7 +61,8 @@ export default function OwnerShiftsPage() {
   const { data: venues = [] } = useVenues();
   const payout = usePayout();
   const shifts = (shiftsQuery.data ?? []).filter((s) => s.status !== 'rejected');
-  const [venueFilter, setVenueFilter] = useState(ALL_VENUES);
+  const [searchParams] = useSearchParams();
+  const [venueFilter, setVenueFilter] = useState(() => searchParams.get('venue') || ALL_VENUES);
   const [groupBy, setGroupBy] = useState<'date' | 'worker'>('date');
   const [isPayoutOpen, setIsPayoutOpen] = useState(false);
   const [stage, setStage] = useState<Stage | null>(null);
