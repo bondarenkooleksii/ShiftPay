@@ -24,7 +24,17 @@ const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
 
 export function createApp() {
   const app = express();
-  app.use(cors({ origin: config.corsOrigin.split(',') }));
+  const allowedOrigins = config.corsOrigin.split(',').map((o) => o.trim());
+  const isLocalDev = (origin: string) =>
+    process.env.NODE_ENV !== 'production' &&
+    /^http:\/\/(localhost|127\.0\.0\.1|\[::1\]):\d+$/.test(origin);
+  app.use(
+    cors({
+      origin: (origin, callback) => {
+        callback(null, !origin || allowedOrigins.includes(origin) || isLocalDev(origin));
+      },
+    })
+  );
   app.use(express.json());
 
   const api = express.Router();
