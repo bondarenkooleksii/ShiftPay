@@ -46,6 +46,15 @@ describe('OwnerShiftsPage', () => {
     cy.get('thead th').first().should('have.text', 'Працівник');
   });
 
+  it('starts filtered by the venue from the link', () => {
+    mountWithApp(<OwnerShiftsPage />, {
+      role: 'owner',
+      path: `/owner/shifts?venue=${encodeURIComponent('Coffee Corner • Поділ')}`,
+    });
+    cy.get('[aria-label="Фільтр за закладом"]').should('contain', 'Coffee Corner • Поділ');
+    cy.get('tbody td').filter(':contains("Coffee Corner • Центр")').should('have.length', 0);
+  });
+
   it('shows an empty venue', () => {
     db.data.venues.push({
       id: 'v3',
