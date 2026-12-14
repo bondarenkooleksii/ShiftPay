@@ -77,11 +77,27 @@ function load(): Database {
   }
 }
 
+const RENAME_ATTEMPTS = 8;
+const sleepCell = new Int32Array(new SharedArrayBuffer(4));
+const isTransientFsError = (error: unknown) =>
+  ['EPERM', 'EACCES', 'EBUSY'].includes((error as NodeJS.ErrnoException)?.code ?? '');
+
 function save(data: Database) {
   fs.mkdirSync(path.dirname(config.dbFile), { recursive: true });
   const tmp = `${config.dbFile}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
-  fs.renameSync(tmp, config.dbFile);
+  const json = JSON.stringify(data, null, 2);
+  fs.writeFileSync(tmp, json);
+  for (let attempt = 0; attempt < RENAME_ATTEMPTS; attempt += 1) {
+    try {
+      fs.renameSync(tmp, config.dbFile);
+      return;
+    } catch (error) {
+      if (!isTransientFsError(error)) throw error;
+      Atomics.wait(sleepCell, 0, 0, 25);
+    }
+  }
+  fs.writeFileSync(config.dbFile, json);
+  fs.rmSync(tmp, { force: true });
 }
 
 let state = load();
