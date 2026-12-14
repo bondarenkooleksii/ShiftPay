@@ -34,3 +34,5 @@ coverage
 .nyc_output
 frontend/cypress/screenshots
 frontend/cypress/videos
+.vercel
+.env.local
