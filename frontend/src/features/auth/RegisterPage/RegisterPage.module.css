@@ -1,0 +1,18 @@
+.fieldError {
+  margin: 6px 2px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+.note {
+  margin: 16px 4px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  color: #64748b;
+}
+
+.form {
+  margin-top: 20px;
+}

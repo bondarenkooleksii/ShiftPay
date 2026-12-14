@@ -1,5 +1,6 @@
 import { Navigate, Routes, Route, useNavigate } from 'react-router-dom';
 import LoginPage from '@/features/auth/LoginPage/LoginPage';
+import RegisterPage from '@/features/auth/RegisterPage/RegisterPage';
 import NotFoundPage from '@/features/system/NotFoundPage/NotFoundPage';
 import SubmitShiftModal from '@/features/employee/SubmitShiftModal/SubmitShiftModal';
 import AddVenueModal from '@/features/owner/OwnerVenuesPage/AddVenueModal';
@@ -27,6 +28,16 @@ export default function App() {
       <Routes>
         <Route path="/" element={loginScreen} />
         <Route path="/login" element={loginScreen} />
+        <Route
+          path="/register"
+          element={
+            user ? (
+              <Navigate to={ROLE_HOME[user.role]} replace />
+            ) : (
+              <RegisterPage onRegisterSuccess={(role) => navigate(ROLE_HOME[role])} />
+            )
+          }
+        />
 
         <Route element={<RequireRole />}>
           <Route element={<DashboardLayout />}>
